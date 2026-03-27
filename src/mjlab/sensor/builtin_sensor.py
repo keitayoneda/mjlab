@@ -202,11 +202,17 @@ class BuiltinSensorCfg(SensorCfg):
   """The type and name of object to which the frame-of-reference is attached to."""
   cutoff: float = 0.0
   """When this value is positive, it limits the absolute value of the sensor output."""
+  base_name: str = ""
+  """Internal field to store the original name before auto-prefixing."""
 
   def __post_init__(self) -> None:
     # Auto-prefix sensor name if it references an entity.
-    if self.obj is not None and self.obj.entity is not None:
-      self.name = f"{self.obj.entity}/{self.name}"
+    if not self.base_name:
+      self.base_name = self.name
+      if self.obj is not None and self.obj.entity is not None:
+        self.name = f"{self.obj.entity}/{self.base_name}"
+      else:
+        self.name = self.base_name
 
     if self.sensor_type in _SENSORS_REQUIRING_SITE:
       if self.obj is None:
